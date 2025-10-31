@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>تسجيل الدخول</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+<h2>تسجيل الدخول</h2>
+<input type="text" id="username" placeholder="اسم المستخدم">
+<input type="password" id="password" placeholder="كلمة المرور">
+<button onclick="login()">تسجيل الدخول</button>
+<p>ليس لديك حساب؟ <a href="index.html">إنشاء حساب</a></p>
+</div>
+
+<script>
+function login() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    if(!username || !password){
+        alert('الرجاء إدخال اسم المستخدم وكلمة المرور');
+        return;
+    }
+
+    fetch('http://localhost:3000/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.token){
+            localStorage.setItem('token', data.token);
+            window.location.href = 'welcome.html';
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(err => alert('حدث خطأ: ' + err));
+}
+</script>
+</body>
+
+
+</html>

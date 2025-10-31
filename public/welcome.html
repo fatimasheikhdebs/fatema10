@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>مرحبا</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- نجوم -->
+<div id="stars"></div>
+
+<!-- فقاعات -->
+<div id="bubbles"></div>
+
+<!-- صندوق الترحيب -->
+<div class="welcome-container">
+    <h1 id="welcome-msg">تحميل...</h1>
+    <button onclick="logout()">تسجيل خروج</button>
+</div>
+
+<script>
+// إنشاء نجوم عشوائية
+const starsContainer = document.getElementById('stars');
+for(let i=0; i<100; i++){
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.top = Math.random()*100 + '%';
+    star.style.left = Math.random()*100 + '%';
+    star.style.width = star.style.height = Math.random()*2 + 1 + 'px';
+    star.style.animationDuration = 1 + Math.random()*2 + 's';
+    starsContainer.appendChild(star);
+}
+
+// إنشاء فقاعات عشوائية
+const bubblesContainer = document.getElementById('bubbles');
+for(let i=0; i<20; i++){
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    const size = 10 + Math.random()*20;
+    bubble.style.width = bubble.style.height = size + 'px';
+    bubble.style.left = Math.random()*100 + '%';
+    bubble.style.animationDuration = 4 + Math.random()*4 + 's';
+    bubble.style.animationDelay = Math.random()*5 + 's';
+    bubblesContainer.appendChild(bubble);
+}
+
+// عرض الترحيب حرف حرف
+function getWelcome() {
+    const token = localStorage.getItem('token');
+    if(!token){
+        window.location.href = 'login.html';
+        return;
+    }
+
+    fetch('http://localhost:3000/welcome', {
+        headers: { 'Authorization': 'Bearer ' + token }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.message){
+            const msgEl = document.getElementById('welcome-msg');
+            msgEl.innerText = '';
+            let i = 0;
+            const text = data.message;
+            const interval = setInterval(() => {
+                msgEl.innerText += text[i];
+                i++;
+                if(i >= text.length) clearInterval(interval);
+            }, 120);
+        } else {
+            window.location.href = 'login.html';
+        }
+    })
+    .catch(err => {
+        alert('حدث خطأ: ' + err);
+        window.location.href = 'login.html';
+    });
+}
+
+function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'login.html';
+}
+
+getWelcome();
+</script>
+</body>
+</html>
